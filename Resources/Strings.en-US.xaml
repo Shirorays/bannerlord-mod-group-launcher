@@ -1,0 +1,187 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+  <!-- Window title -->
+  <sys:String x:Key="WindowTitle">Mount &amp; Blade II Mod Group Manager</sys:String>
+
+  <!-- Top toolbar -->
+  <sys:String x:Key="GameDirectoryLabel">Game directory:</sys:String>
+  <sys:String x:Key="BrowseButton">Browse…</sys:String>
+  <sys:String x:Key="BrowseTooltip">Browse for the Mount &amp; Blade II Bannerlord root directory (parent of Modules)</sys:String>
+  <sys:String x:Key="GameDirectoryNotFoundMessage">Could not detect the game directory automatically. Click "Browse…" to pick the Mount &amp; Blade II Bannerlord install folder.</sys:String>
+  <sys:String x:Key="ScanButton">Scan mods</sys:String>
+  <sys:String x:Key="ScanTooltip">Re-scan the game Modules directory and refresh the left mod list</sys:String>
+  <sys:String x:Key="InstallArchiveButton">Install archive</sys:String>
+  <sys:String x:Key="InstallArchiveTooltip">Extract a zip / 7z / rar mod package into the Modules directory; refreshes only the left list, keeps the right order unchanged</sys:String>
+  <sys:String x:Key="InstallArchiveTitle">Select mod archive(s) to install</sys:String>
+  <sys:String x:Key="WorkshopCheckBox">Load Steam Workshop mods</sys:String>
+  <sys:String x:Key="WorkshopTooltip">Scan and include Steam Workshop mods (off by default; workshop mods are blue and must be unsubscribed from Steam to remove)</sys:String>
+  <sys:String x:Key="MakeGroupButton">Bundle as group</sys:String>
+  <sys:String x:Key="MakeGroupTooltip">Bundle the checked mods on the left into one group, appended to the end of the right order</sys:String>
+  <sys:String x:Key="AddStandaloneButton">Add standalone</sys:String>
+  <sys:String x:Key="AddStandaloneTooltip">Add the checked mods on the left as standalone mods, appended to the end of the right order</sys:String>
+  <sys:String x:Key="ExportLauncherDataButton">Export LauncherData</sys:String>
+  <sys:String x:Key="ExportLauncherDataTooltip">Export the currently enabled mods to LauncherData.xml</sys:String>
+  <sys:String x:Key="LaunchGameButton">Launch game</sys:String>
+  <sys:String x:Key="LaunchGameTooltip">Write back the real launcher config, then launch the game binary directly from the command line, skipping the official launcher</sys:String>
+  <sys:String x:Key="BlseLaunchCheckBox">Launch with BLSE</sys:String>
+  <sys:String x:Key="BlseLaunchTooltip">Launch through BLSE (Bannerlord.BLSE.Standalone.exe); unavailable if the BLSE launcher is not detected</sys:String>
+  <sys:String x:Key="LanguageLabel">Language:</sys:String>
+
+  <!-- Left panel filters -->
+  <sys:String x:Key="LeftGroupHeader">All mods (check to bundle as a group / add standalone; red = official core / optional DLC, blue = Steam Workshop)</sys:String>
+  <sys:String x:Key="SearchLabel">Search:</sys:String>
+  <sys:String x:Key="SearchTooltip">Fuzzy search by mod name or Id, case-insensitive</sys:String>
+  <sys:String x:Key="TypeLabel">Type:</sys:String>
+  <sys:String x:Key="TypeFilterTooltip">Filter the list by mod type</sys:String>
+  <sys:String x:Key="SizeLabel">Size:</sys:String>
+  <sys:String x:Key="SizeFilterTooltip">Filter the list by mod directory size tier</sys:String>
+  <sys:String x:Key="SourceLabel">Source:</sys:String>
+  <sys:String x:Key="SourceFilterTooltip">Filter by mod source: official / Steam Workshop / third-party</sys:String>
+  <sys:String x:Key="SelectAllButton">Select all</sys:String>
+  <sys:String x:Key="SelectAllTooltip">Check all mods in the current filter result that are not yet in the order</sys:String>
+  <sys:String x:Key="InvertButton">Invert</sys:String>
+  <sys:String x:Key="InvertTooltip">Invert the check state of mods in the current filter result that are not yet in the order</sys:String>
+
+  <!-- Column headers and tooltips -->
+  <sys:String x:Key="ColumnCheckInOrderTooltip">Already in the right load order; can be checked again only after being removed from the right</sys:String>
+  <sys:String x:Key="ColumnCheckEmptyTooltip">Check to bundle as a group or add standalone</sys:String>
+  <sys:String x:Key="ColumnIndex">#</sys:String>
+  <sys:String x:Key="ColumnIndexTooltip">Sort by original scan index</sys:String>
+  <sys:String x:Key="ColumnName">Mod name</sys:String>
+  <sys:String x:Key="ColumnCategory">Type</sys:String>
+  <sys:String x:Key="ColumnCategoryTooltip">Inferred from directory structure / Xml nodes / DLL presence and size; red = official core / optional DLC</sys:String>
+  <sys:String x:Key="ColumnNote">Note</sys:String>
+  <sys:String x:Key="ColumnNoteTooltip">User note for this mod, persisted with the mod</sys:String>
+  <sys:String x:Key="ColumnSize">Size</sys:String>
+  <sys:String x:Key="ColumnSizeTooltip">Mod directory size tiers: &lt;10M / 10–100M / 100M–1G / 1–10G / &gt;10G</sys:String>
+  <sys:String x:Key="ColumnModVersion">Mod version</sys:String>
+  <sys:String x:Key="ColumnModVersionTooltip">The mod's own version (Version in SubModule.xml), not the compatible game version</sys:String>
+  <sys:String x:Key="ColumnRequiredVersion">Compat. version</sys:String>
+  <sys:String x:Key="ColumnRequiredVersionTooltip">Official core version the mod depends on / required base game version; shows — when empty</sys:String>
+  <sys:String x:Key="ColumnAction">Actions</sys:String>
+  <sys:String x:Key="ActionOpenFolderTooltip">Open this mod's local folder</sys:String>
+  <sys:String x:Key="ActionUninstallTooltip">Uninstall this mod to the Recycle Bin (restorable; official core / DLC blocked; workshop mods require unsubscribing from Steam)</sys:String>
+
+  <!-- Left mod context menu -->
+  <sys:String x:Key="MenuOpenFolder">📁 Open folder</sys:String>
+  <sys:String x:Key="MenuChangeCategory">🏷 Change type</sys:String>
+  <sys:String x:Key="CategoryAuto">Auto (inferred)</sys:String>
+  <sys:String x:Key="CategoryOfficialCore">Official core</sys:String>
+  <sys:String x:Key="CategoryOfficialOptional">Official optional</sys:String>
+  <sys:String x:Key="CategoryLargeScenario">Large scenario</sys:String>
+  <sys:String x:Key="CategorySmallScenario">Small scenario/event</sys:String>
+  <sys:String x:Key="CategoryRoleBeautify">Role/beauty</sys:String>
+  <sys:String x:Key="CategoryWeaponArmor">Weapon/equipment</sys:String>
+  <sys:String x:Key="CategoryItemArmor">Item/armor</sys:String>
+  <sys:String x:Key="CategoryFunctionCode">Function/code</sys:String>
+  <sys:String x:Key="CategorySceneEnv">Scene/environment</sys:String>
+  <sys:String x:Key="CategoryOther">Other/uncategorized</sys:String>
+  <sys:String x:Key="MenuEditNote">📝 Edit note…</sys:String>
+  <sys:String x:Key="MenuUninstall">🗑 Uninstall to Recycle Bin</sys:String>
+
+  <!-- Right preset / group template bar -->
+  <sys:String x:Key="PresetLabel">Preset:</sys:String>
+  <sys:String x:Key="PresetSelectTooltip">Pick an existing preset, then click "Load" to apply it</sys:String>
+  <sys:String x:Key="PresetNameTooltip">Currently loaded preset name, editable; saved under this name</sys:String>
+  <sys:String x:Key="LoadButton">Load</sys:String>
+  <sys:String x:Key="LoadTooltip">Load the selected overall preset, replacing the current groups and order</sys:String>
+  <sys:String x:Key="SavePresetButton">Save preset</sys:String>
+  <sys:String x:Key="SavePresetTooltip">Save the current groups and mixed order to the current preset; overwrite confirmed when same name exists</sys:String>
+  <sys:String x:Key="DeletePresetButton">Delete preset</sys:String>
+  <sys:String x:Key="DeletePresetTooltip">Delete the selected overall preset (confirmation required)</sys:String>
+  <sys:String x:Key="ExportPresetButton">Export preset</sys:String>
+  <sys:String x:Key="ExportPresetTooltip">Export the current overall preset as a standalone JSON file, portable without the local preset folder</sys:String>
+  <sys:String x:Key="ImportPresetButton">Import preset</sys:String>
+  <sys:String x:Key="ImportPresetTooltip">Import an overall preset from a JSON file, replacing the current combination</sys:String>
+  <sys:String x:Key="GroupPresetLabel">Group template:</sys:String>
+  <sys:String x:Key="GroupPresetSelectTooltip">Pick a reusable group template</sys:String>
+  <sys:String x:Key="SaveTemplateButton">Save template</sys:String>
+  <sys:String x:Key="SaveTemplateTooltip">Save the currently selected group as a reusable group template</sys:String>
+  <sys:String x:Key="AddOrderButton">Add to order</sys:String>
+  <sys:String x:Key="AddOrderTooltip">Add the selected group template as a whole to the end of the right order</sys:String>
+  <sys:String x:Key="DeleteTemplateButton">Delete template</sys:String>
+  <sys:String x:Key="DeleteTemplateTooltip">Delete the selected group template (confirmation required)</sys:String>
+  <sys:String x:Key="ExportGroupButton">Export group</sys:String>
+  <sys:String x:Key="ExportGroupTooltip">Export the selected group as a standalone JSON file, portable without the preset</sys:String>
+  <sys:String x:Key="ImportGroupButton">Import group</sys:String>
+  <sys:String x:Key="ImportGroupTooltip">Import a group from a JSON file, appended to the end of the right order</sys:String>
+
+  <!-- Right order area -->
+  <sys:String x:Key="OrderGroupHeader">Load order (groups / standalone, move up/down or drag to reorder)</sys:String>
+  <sys:String x:Key="CurrentPresetLabel">Current preset:</sys:String>
+  <sys:String x:Key="ToggleGroupButton">Enable/Disable</sys:String>
+  <sys:String x:Key="ToggleGroupTooltip">Enable or disable the whole group, syncing all its members</sys:String>
+  <sys:String x:Key="AddMemberButton">＋Member</sys:String>
+  <sys:String x:Key="AddMemberTooltip">Append the checked mods on the left to this group</sys:String>
+  <sys:String x:Key="BlockNameTooltip">Block name, editable directly</sys:String>
+  <sys:String x:Key="ToggleExpandTooltip">Collapse / expand group; when collapsed it acts as a standalone entry and does not accept dragged members</sys:String>
+  <sys:String x:Key="SaveEntryTemplateButton">Save template</sys:String>
+  <sys:String x:Key="SaveEntryTemplateTooltip">Save this group as a reusable group template</sys:String>
+  <sys:String x:Key="EntryUpTooltip">Move this group up one entry</sys:String>
+  <sys:String x:Key="EntryDownTooltip">Move this group down one entry</sys:String>
+  <sys:String x:Key="RemoveEntryButton">Remove</sys:String>
+  <sys:String x:Key="RemoveEntryTooltip">Remove the whole group from the right order (does not uninstall the mod)</sys:String>
+  <sys:String x:Key="MemberUpTooltip">Move member up one (within group order)</sys:String>
+  <sys:String x:Key="MemberDownTooltip">Move member down one (within group order)</sys:String>
+  <sys:String x:Key="RemoveMemberButton">Remove</sys:String>
+  <sys:String x:Key="RemoveMemberTooltip">Remove this member from the group</sys:String>
+  <sys:String x:Key="MemberEnableTooltip">Check to enable this member</sys:String>
+  <sys:String x:Key="StandaloneUpTooltip">Move standalone up one entry</sys:String>
+  <sys:String x:Key="StandaloneDownTooltip">Move standalone down one entry</sys:String>
+  <sys:String x:Key="RemoveStandaloneTooltip">Remove this standalone from the right order (does not uninstall the mod)</sys:String>
+  <sys:String x:Key="StandaloneEnableTooltip">Check to enable this mod</sys:String>
+  <sys:String x:Key="IssuesGroupHeader">Dependency / order / version checks (click an entry to locate its mod in the left list)</sys:String>
+
+  <!-- Member context menu -->
+  <sys:String x:Key="MenuCopyId">📋 Copy mod Id</sys:String>
+  <sys:String x:Key="MenuShowDeps">🔗 View dependencies</sys:String>
+  <sys:String x:Key="MenuLocateLeft">🎯 Locate on left</sys:String>
+  <sys:String x:Key="MenuRemoveMember">🗑 Remove from group</sys:String>
+
+  <!-- State summary (group count / enable) -->
+  <sys:String x:Key="StateEnabled">Enabled</sys:String>
+  <sys:String x:Key="StateDisabled">Disabled</sys:String>
+  <sys:String x:Key="GroupStateCount">{0} total · {1} enabled</sys:String>
+
+  <!-- Dialog titles and body -->
+  <sys:String x:Key="DirtyTitle">Unsaved changes</sys:String>
+  <sys:String x:Key="DirtyMessage">The current groups / load order have not been saved to the preset. Save?\n"Yes" saves the preset; "No" discards changes and exits; "Cancel" returns to editing.</sys:String>
+  <sys:String x:Key="OverwritePresetTitle">Overwrite preset</sys:String>
+  <sys:String x:Key="OverwritePresetMessage">Preset "{0}" already exists. Overwrite it?\nThe current groups and load order will replace the original preset content.</sys:String>
+  <sys:String x:Key="UninstallTitle">Uninstall mod</sys:String>
+  <sys:String x:Key="UninstallMessage">Uninstall mod "{0}"?\nDirectory: {1}\nIt will be moved to the Windows Recycle Bin and can be restored there.</sys:String>
+  <sys:String x:Key="GameRunningTitle">Cannot uninstall</sys:String>
+  <sys:String x:Key="GameRunningMessage">The game is running and the mod files are locked. Uninstall is unavailable.\nPlease fully close Mount &amp; Blade II: Bannerlord before uninstalling.</sys:String>
+  <sys:String x:Key="ExpandAllButton">Expand all</sys:String>
+  <sys:String x:Key="ExpandAllTooltip">Expand all groups</sys:String>
+  <sys:String x:Key="CollapseAllButton">Collapse all</sys:String>
+  <sys:String x:Key="CollapseAllTooltip">Collapse all groups</sys:String>
+  <sys:String x:Key="AutoSortButton">Auto sort</sys:String>
+  <sys:String x:Key="AutoSortTooltip">Reorder the current load order by module dependencies (members ordered inside each group; groups and standalones ordered as units). Press Ctrl+Z to undo.</sys:String>
+  <sys:String x:Key="SortLockCheckBox">Lock order</sys:String>
+  <sys:String x:Key="SortLockTooltip">When locked, manual drag, up/down moves and in-group reorder are disabled; toggling and removal remain allowed.</sys:String>
+  <sys:String x:Key="SortLockedMessage">Order is locked. Uncheck "Lock order" before manually adjusting.</sys:String>
+  <sys:String x:Key="OrderSelectTooltip">Check to drag multiple items together</sys:String>
+  <sys:String x:Key="UndoNone">Nothing to undo.</sys:String>
+  <sys:String x:Key="UndoDone">Last action undone.</sys:String>
+  <sys:String x:Key="DepsNone">This mod declares no dependencies.</sys:String>
+  <sys:String x:Key="DepsTitle">Dependencies</sys:String>
+  <sys:String x:Key="DepsMessage">Mod: {0}\n\nDependencies:\n{1}</sys:String>
+  <sys:String x:Key="JoinChoiceTitle">Add method</sys:String>
+  <sys:String x:Key="JoinChoiceMessage">Add the selected {0} mods to the load order:\n"Yes" bundle into a new group; "No" add as standalone; "Cancel" abort.</sys:String>
+  <sys:String x:Key="OverwriteTemplateTitle">Overwrite group template</sys:String>
+  <sys:String x:Key="OverwriteTemplateMessage">Group template "{0}" already exists. Overwrite it?</sys:String>
+  <sys:String x:Key="DeletePresetConfirmTitle">Delete preset</sys:String>
+  <sys:String x:Key="DeletePresetConfirmMessage">Delete preset "{0}"? This cannot be undone.</sys:String>
+  <sys:String x:Key="DeleteTemplateConfirmTitle">Delete group template</sys:String>
+  <sys:String x:Key="DeleteTemplateConfirmMessage">Delete group template "{0}"? This cannot be undone.</sys:String>
+
+  <!-- Note dialog -->
+  <sys:String x:Key="NoteDialogTitle">Edit mod note</sys:String>
+  <sys:String x:Key="NoteDialogHint">Note (stored locally only, persisted with this mod)</sys:String>
+  <sys:String x:Key="OkButton">OK</sys:String>
+  <sys:String x:Key="CancelButton">Cancel</sys:String>
+  <sys:String x:Key="StatusIdle">Not scanned yet. Pick the game directory, then click "Scan mods".</sys:String>
+</ResourceDictionary>
