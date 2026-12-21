@@ -6,6 +6,12 @@
 
 纯本地离线运行，不联网、不上传数据。
 
+## 界面截图
+
+| 左右分栏 · 模组编排 | 分块展开 · 依赖校验 | 类型筛选 · 组合过滤 |
+| --- | --- | --- |
+| ![总览](docs/images/screenshot-overview.jpg) | ![分块](docs/images/screenshot-group.jpg) | ![筛选](docs/images/screenshot-filter.jpg) |
+
 ## 功能亮点
 
 - **分块管理**：勾选多个模组打包为块；块作为整体参与启停、插入、排序；块内成员可单独启停与块内排序，成员与独立项可拖拽互转、跨块移动。
