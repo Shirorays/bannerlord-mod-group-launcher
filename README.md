@@ -12,6 +12,10 @@
 | --- | --- | --- |
 | ![总览](docs/images/screenshot-overview.jpg) | ![分块](docs/images/screenshot-group.jpg) | ![筛选](docs/images/screenshot-filter.jpg) |
 
+## 演示视频
+
+[在 B 站观看介绍片](https://www.bilibili.com/video/BV1dfUjz2EWa)：模块化分组、依赖自动排序、预设复用与日常管理演示。
+
 ## 功能亮点
 
 - **分块管理**：勾选多个模组打包为块；块作为整体参与启停、插入、排序；块内成员可单独启停与块内排序，成员与独立项可拖拽互转、跨块移动。
