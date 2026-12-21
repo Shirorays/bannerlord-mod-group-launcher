@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>BannerlordGroupLauncher</RootNamespace>
+    <AssemblyName>BannerlordModManager</AssemblyName>
+    <Product>骑砍 2 分块模组管理器</Product>
+    <Description>骑砍 2 分块模组管理器</Description>
+    <Version>1.0.0</Version>
+    <Company>个人</Company>
+    <Copyright>© 2026</Copyright>
+    <ApplicationIcon>Resources\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SharpCompress" Version="0.50.4" />
+  </ItemGroup>
+
+</Project>

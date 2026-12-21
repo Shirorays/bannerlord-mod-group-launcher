@@ -1,0 +1,31 @@
+{
+  "Name": "\u56DB\u524D\u7F6E",
+  "Tag": "\u672A\u5206\u7C7B",
+  "Members": [
+    {
+      "ModId": "Bannerlord.Harmony",
+      "RequiredVersion": null,
+      "Enabled": true
+    },
+    {
+      "ModId": "BetterExceptionWindow",
+      "RequiredVersion": null,
+      "Enabled": true
+    },
+    {
+      "ModId": "Bannerlord.ButterLib",
+      "RequiredVersion": null,
+      "Enabled": true
+    },
+    {
+      "ModId": "Bannerlord.UIExtenderEx",
+      "RequiredVersion": null,
+      "Enabled": true
+    },
+    {
+      "ModId": "Bannerlord.MBOptionScreen",
+      "RequiredVersion": null,
+      "Enabled": true
+    }
+  ]
+}

@@ -1,0 +1,569 @@
+<Window x:Class="BannerlordGroupLauncher.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:BannerlordGroupLauncher.Converters"
+        xmlns:vm="clr-namespace:BannerlordGroupLauncher.ViewModels"
+        xmlns:loc="clr-namespace:BannerlordGroupLauncher.Services"
+        Title="{DynamicResource WindowTitle}" Icon="pack://application:,,,/Resources/app.ico" Height="760" Width="1240" WindowStartupLocation="CenterScreen"
+        SourceInitialized="Window_SourceInitialized">
+    <Window.Resources>
+        <conv:InverseBooleanToVisibilityConverter x:Key="BoolToVis" />
+        <conv:InverseBoolConverter x:Key="InverseBool" />
+        <conv:HighlightSegmentsConverter x:Key="Segments" />
+        <ContextMenu x:Key="ModContextMenu"
+                      DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+            <MenuItem Header="{DynamicResource MenuOpenFolder}" Click="OpenFolder_Click" />
+            <MenuItem Header="{DynamicResource MenuChangeCategory}">
+                <MenuItem Header="{DynamicResource CategoryAuto}" Tag="自动（推断）" Click="SetCategory_Click" />
+                <MenuItem Header="{DynamicResource CategoryOfficialCore}" Tag="官方本体" Click="SetCategory_Click" />
+                <MenuItem Header="{DynamicResource CategoryOfficialOptional}" Tag="官方可选" Click="SetCategory_Click" />
+                <MenuItem Header="{DynamicResource CategoryLargeScenario}" Tag="大型剧本" Click="SetCategory_Click" />
+                <MenuItem Header="{DynamicResource CategorySmallScenario}" Tag="小剧本/事件" Click="SetCategory_Click" />
+                <MenuItem Header="{DynamicResource CategoryRoleBeautify}" Tag="角色/美化" Click="SetCategory_Click" />
+                <MenuItem Header="{DynamicResource CategoryWeaponArmor}" Tag="武器/装备" Click="SetCategory_Click" />
+                <MenuItem Header="{DynamicResource CategoryItemArmor}" Tag="物品/护甲" Click="SetCategory_Click" />
+                <MenuItem Header="{DynamicResource CategoryFunctionCode}" Tag="功能/代码" Click="SetCategory_Click" />
+                <MenuItem Header="{DynamicResource CategorySceneEnv}" Tag="场景/环境" Click="SetCategory_Click" />
+                <MenuItem Header="{DynamicResource CategoryOther}" Tag="其他/未分类" Click="SetCategory_Click" />
+            </MenuItem>
+            <MenuItem Header="{DynamicResource MenuEditNote}" Click="EditNote_Click" />
+            <Separator />
+            <MenuItem Header="{DynamicResource MenuUninstall}" Click="Uninstall_Click" />
+        </ContextMenu>
+        <ContextMenu x:Key="MemberContextMenu"
+                      DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+            <MenuItem Header="{DynamicResource MenuCopyId}" Click="CopyMemberId_Click" />
+            <MenuItem Header="{DynamicResource MenuShowDeps}" Click="ShowMemberDependencies_Click" />
+            <MenuItem Header="{DynamicResource MenuLocateLeft}" Click="LocateMember_Click" />
+            <Separator />
+            <MenuItem Header="{DynamicResource MenuRemoveMember}" Click="MemberRemove_Click" />
+        </ContextMenu>
+        <Style TargetType="GridViewColumnHeader">
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Padding" Value="4,0" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="GridViewColumnHeader">
+                        <Grid Background="{TemplateBinding Background}" HorizontalAlignment="Stretch">
+                            <Border Padding="{TemplateBinding Padding}" HorizontalAlignment="Stretch">
+                                <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" />
+                            </Border>
+                            <Thumb x:Name="PART_HeaderGripper" HorizontalAlignment="Right" Width="6"
+                                    Background="Transparent" Cursor="SizeWE" Margin="0,-2,0,-2" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <EventSetter Event="PreviewMouseLeftButtonUp" Handler="SortHeader_PreviewUp" />
+        </Style>
+    </Window.Resources>
+
+    <DockPanel Margin="10">
+        <!-- 顶部工具条 -->
+        <Border DockPanel.Dock="Top" Padding="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" Grid.Column="0">
+                    <TextBlock Text="{DynamicResource GameDirectoryLabel}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <TextBox Width="300" Text="{Binding GameDirectory, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
+                    <Button Content="{DynamicResource BrowseButton}" ToolTip="{DynamicResource BrowseTooltip}" Click="BrowseFolder_Click" Margin="6,0,0,0" Padding="10,4" />
+                    <Button Content="{DynamicResource ScanButton}" ToolTip="{DynamicResource ScanTooltip}" Command="{Binding ScanCommand}" Margin="10,0,0,0" Padding="10,4" />
+                    <Button Content="{DynamicResource InstallArchiveButton}" ToolTip="{DynamicResource InstallArchiveTooltip}" Click="InstallArchive_Click" Margin="8,0,0,0" Padding="10,4" />
+                    <CheckBox Content="{DynamicResource WorkshopCheckBox}" ToolTip="{DynamicResource WorkshopTooltip}"
+                              IsChecked="{Binding LoadWorkshopMods}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                    <Button Content="{DynamicResource MakeGroupButton}" ToolTip="{DynamicResource MakeGroupTooltip}" Command="{Binding MakeGroupCommand}" Margin="8,0,0,0" Padding="10,4" />
+                    <Button Content="{DynamicResource AddStandaloneButton}" ToolTip="{DynamicResource AddStandaloneTooltip}" Command="{Binding AddStandaloneCommand}" Margin="8,0,0,0" Padding="10,4" />
+                    <Button Content="{DynamicResource ExportLauncherDataButton}" ToolTip="{DynamicResource ExportLauncherDataTooltip}" Command="{Binding ExportCommand}" Margin="16,0,0,0" Padding="10,4" />
+                    <CheckBox Content="{DynamicResource BlseLaunchCheckBox}" ToolTip="{DynamicResource BlseLaunchTooltip}"
+                              IsChecked="{Binding IsBlseLaunch}" IsEnabled="{Binding IsBlseAvailable}"
+                              Margin="8,0,0,0" VerticalAlignment="Center" />
+                    <Button Content="{DynamicResource LaunchGameButton}" ToolTip="{DynamicResource LaunchGameTooltip}" Command="{Binding LaunchGameCommand}" Margin="8,0,0,0" Padding="10,4" />
+                </StackPanel>
+                <DockPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                    <ComboBox Width="110" DockPanel.Dock="Right" VerticalAlignment="Center"
+                              ItemsSource="{Binding Source={x:Static loc:LocalizationService.Instance}, Path=Languages}"
+                              SelectedValue="{Binding Source={x:Static loc:LocalizationService.Instance}, Path=CurrentLanguage, Mode=TwoWay}"
+                              SelectedValuePath="Code" DisplayMemberPath="DisplayName" />
+                    <TextBlock Text="{DynamicResource LanguageLabel}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                </DockPanel>
+            </Grid>
+        </Border>
+
+        <!-- 底部状态 -->
+        <Border DockPanel.Dock="Bottom" Padding="0,8,0,0">
+            <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" />
+        </Border>
+
+        <!-- 主体两列（中间分隔条可拖拽调整左右占比） -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="320" />
+                <ColumnDefinition Width="6" />
+                <ColumnDefinition Width="*" MinWidth="320" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧：全部模组 -->
+            <GroupBox Grid.Column="0" Header="{DynamicResource LeftGroupHeader}" Margin="0,0,3,0">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Padding="2,0,2,4">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{DynamicResource SearchLabel}" VerticalAlignment="Center" Margin="2,0" />
+                            <TextBox x:Name="SearchBox" Width="180" VerticalAlignment="Center" Margin="6,0,0,0"
+                                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="{DynamicResource SearchTooltip}" />
+                            <TextBlock Text="{DynamicResource TypeLabel}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                            <ComboBox Width="150" VerticalAlignment="Center" Margin="6,0,0,0"
+                                      ItemsSource="{Binding CategoryOptions}" SelectedItem="{Binding SelectedCategory}"
+                                      ToolTip="{DynamicResource TypeFilterTooltip}" />
+                            <TextBlock Text="{DynamicResource SizeLabel}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                            <ComboBox Width="120" VerticalAlignment="Center" Margin="6,0,0,0"
+                                      ItemsSource="{Binding SizeOptions}" SelectedItem="{Binding SelectedSize}"
+                                      ToolTip="{DynamicResource SizeFilterTooltip}" />
+                            <TextBlock Text="{DynamicResource SourceLabel}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                            <ComboBox Width="100" VerticalAlignment="Center" Margin="6,0,0,0"
+                                      ItemsSource="{Binding SourceOptions}" SelectedItem="{Binding SelectedSource}"
+                                      ToolTip="{DynamicResource SourceFilterTooltip}" />
+                            <Button Content="{DynamicResource SelectAllButton}" ToolTip="{DynamicResource SelectAllTooltip}" Command="{Binding SelectAllCommand}"
+                                    Margin="12,0,0,0" Padding="8,2" />
+                            <Button Content="{DynamicResource InvertButton}" ToolTip="{DynamicResource InvertTooltip}" Command="{Binding InvertCommand}"
+                                    Margin="6,0,0,0" Padding="8,2" />
+                        </StackPanel>
+                    </Border>
+                    <ListView x:Name="ModList" ItemsSource="{Binding FilteredMods}" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                              Margin="2" HorizontalAlignment="Stretch" AllowDrop="True"
+                              VirtualizingStackPanel.IsVirtualizing="False"
+                              ScrollViewer.CanContentScroll="False"
+                              PreviewMouseLeftButtonDown="ModList_PreviewMouseLeftButtonDown"
+                              PreviewMouseMove="ModList_PreviewMouseMove"
+                              DragDrop.PreviewDragEnter="ModList_PreviewDragEnter"
+                              DragDrop.Drop="ModList_Drop">
+                        <ListView.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel />
+                            </ItemsPanelTemplate>
+                        </ListView.ItemsPanel>
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="ContextMenu" Value="{StaticResource ModContextMenu}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="Background" Value="#FFD6E8F7" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="✓" Width="36">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <!-- 已加入右侧：黑色实心方块，不可勾选；从右侧移除后恢复 -->
+                                                <Border Width="13" Height="13" Background="Black" BorderBrush="Black" CornerRadius="1"
+                                                        ToolTip="{DynamicResource ColumnCheckInOrderTooltip}"
+                                                        Visibility="{Binding IsInOrder, Converter={StaticResource BoolToVis}}" />
+                                                <!-- 未加入右侧：普通勾选框（空 / 勾选两态） -->
+                                                <CheckBox IsChecked="{Binding IsSelected}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                          IsEnabled="{Binding IsInOrder, Converter={StaticResource InverseBool}}"
+                                                          ToolTip="{DynamicResource ColumnCheckEmptyTooltip}"
+                                                          Visibility="{Binding IsInOrder, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Width="44">
+                                    <GridViewColumn.Header>
+                                        <StackPanel Tag="Index" Orientation="Horizontal" ToolTip="{DynamicResource ColumnIndexTooltip}">
+                                            <TextBlock Text="{DynamicResource ColumnIndex}" />
+                                            <TextBlock Text="{Binding DataContext.ArrowIndex, RelativeSource={RelativeSource AncestorType=Window}}" Margin="4,0,0,0" />
+                                        </StackPanel>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Index}" Margin="2,0" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Width="180">
+                                    <GridViewColumn.Header>
+                                        <StackPanel Tag="Name" Orientation="Horizontal">
+                                            <TextBlock Text="{DynamicResource ColumnName}" />
+                                            <TextBlock Text="{Binding DataContext.ArrowName, RelativeSource={RelativeSource AncestorType=Window}}" Margin="4,0,0,0" />
+                                        </StackPanel>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ItemsControl Margin="2,0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                <ItemsControl.ItemsSource>
+                                                    <MultiBinding Converter="{StaticResource Segments}">
+                                                        <Binding Path="DisplayName" />
+                                                        <Binding Path="DataContext.SearchText" RelativeSource="{RelativeSource AncestorType=Window}" />
+                                                    </MultiBinding>
+                                                </ItemsControl.ItemsSource>
+                                                <ItemsControl.Style>
+                                                    <Style TargetType="ItemsControl">
+                                                        <Setter Property="Foreground" Value="#FF222222" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsWorkshop}" Value="True">
+                                                                <Setter Property="Foreground" Value="#FF1E6FB8" />
+                                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ItemsControl.Style>
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Horizontal" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="FontWeight" Value="Normal" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Match}" Value="True">
+                                                                            <Setter Property="Foreground" Value="#FFB86A00" />
+                                                                            <Setter Property="FontWeight" Value="Bold" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Width="110">
+                                    <GridViewColumn.Header>
+                                        <StackPanel Tag="Category" Orientation="Horizontal"
+                                                ToolTip="{DynamicResource ColumnCategoryTooltip}">
+                                            <TextBlock Text="{DynamicResource ColumnCategory}" />
+                                            <TextBlock Text="{Binding DataContext.ArrowCategory, RelativeSource={RelativeSource AncestorType=Window}}" Margin="4,0,0,0" />
+                                        </StackPanel>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Category}" Margin="2,0" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                                       TextTrimming="CharacterEllipsis">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="Gray" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Official}" Value="True">
+                                                                <Setter Property="Foreground" Value="Red" />
+                                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsWorkshop}" Value="True">
+                                                                <Setter Property="Foreground" Value="#FF1E6FB8" />
+                                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Width="150">
+                                    <GridViewColumn.Header>
+                                        <TextBlock Text="{DynamicResource ColumnNote}" ToolTip="{DynamicResource ColumnNoteTooltip}" />
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Note}" Margin="2,0" VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Note}" Foreground="#FF1E6FB8" />
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Width="80">
+                                    <GridViewColumn.Header>
+                                        <StackPanel Tag="Size" Orientation="Horizontal"
+                                                ToolTip="{DynamicResource ColumnSizeTooltip}">
+                                            <TextBlock Text="{DynamicResource ColumnSize}" />
+                                            <TextBlock Text="{Binding DataContext.ArrowSize, RelativeSource={RelativeSource AncestorType=Window}}" Margin="4,0,0,0" />
+                                        </StackPanel>
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding SizeLabel}" Margin="2,0" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                                       Foreground="Gray" />
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Width="80">
+                                    <GridViewColumn.Header>
+                                        <TextBlock Text="{DynamicResource ColumnModVersion}" ToolTip="{DynamicResource ColumnModVersionTooltip}" />
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding VersionString}" Margin="2,0" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                                       Foreground="Gray" />
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Width="90">
+                                    <GridViewColumn.Header>
+                                        <TextBlock Text="{DynamicResource ColumnRequiredVersion}" ToolTip="{DynamicResource ColumnRequiredVersionTooltip}" />
+                                    </GridViewColumn.Header>
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding RequiredVersion}" Margin="2,0" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                                       Foreground="Gray" />
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="{DynamicResource ColumnAction}" Width="110">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                                <Button Content="📁" ToolTip="{DynamicResource ActionOpenFolderTooltip}" Click="OpenFolder_Click" Padding="4,1" Margin="2,0" />
+                                                <Button Content="🗑" ToolTip="{DynamicResource ActionUninstallTooltip}" Click="Uninstall_Click"
+                                                        Padding="4,1" Margin="2,0" IsEnabled="{Binding Official, Converter={StaticResource InverseBool}}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </DockPanel>
+            </GroupBox>
+
+            <!-- 左右分栏拖拽分隔条 -->
+            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                          ResizeBehavior="BasedOnAlignment" ResizeDirection="Columns" Background="#FFD0D0D0" />
+
+            <!-- 右侧：预设 / 块模板 + 加载顺序 + 问题 -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="170" />
+                </Grid.RowDefinitions>
+
+                <!-- 整体预设 + 块模板管理（右侧上方） -->
+                <Border Grid.Row="0" Padding="3,0,0,6">
+                    <StackPanel>
+                        <WrapPanel Margin="0,0,0,4">
+                            <TextBlock Text="{DynamicResource PresetLabel}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                            <ComboBox Width="118" Margin="0,0,6,0" VerticalAlignment="Center"
+                                      ItemsSource="{Binding PresetNames}" SelectedItem="{Binding SelectedPreset}"
+                                      ToolTip="{DynamicResource PresetSelectTooltip}" />
+                            <TextBox Width="118" Margin="0,0,6,0" VerticalAlignment="Center"
+                                     Text="{Binding CurrentPresetName, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="{DynamicResource PresetNameTooltip}" />
+                            <Button Content="{DynamicResource LoadButton}" ToolTip="{DynamicResource LoadTooltip}" Command="{Binding LoadPresetCommand}" Margin="0,0,6,0" Padding="8,2" />
+                            <Button Content="{DynamicResource SavePresetButton}" ToolTip="{DynamicResource SavePresetTooltip}" Click="SavePreset_Click" Margin="0,0,6,0" Padding="8,2" />
+                            <Button Content="{DynamicResource DeletePresetButton}" ToolTip="{DynamicResource DeletePresetTooltip}" Click="DeletePreset_Click" Margin="0,0,6,0" Padding="8,2" />
+                            <Button Content="{DynamicResource ExportPresetButton}" ToolTip="{DynamicResource ExportPresetTooltip}" Click="ExportPresetFile_Click" Margin="0,0,6,0" Padding="8,2" />
+                            <Button Content="{DynamicResource ImportPresetButton}" ToolTip="{DynamicResource ImportPresetTooltip}" Click="ImportPresetFile_Click" Margin="0,0,0,0" Padding="8,2" />
+                        </WrapPanel>
+                        <WrapPanel Margin="0,0,0,0">
+                            <TextBlock Text="{DynamicResource GroupPresetLabel}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                            <ComboBox Width="118" Margin="0,0,6,0" VerticalAlignment="Center"
+                                      ItemsSource="{Binding GroupPresetNames}" SelectedItem="{Binding SelectedGroupPreset}"
+                                      ToolTip="{DynamicResource GroupPresetSelectTooltip}" />
+                            <Button Content="{DynamicResource SaveTemplateButton}" ToolTip="{DynamicResource SaveTemplateTooltip}" Click="SaveGroupPreset_Click" Margin="0,0,6,0" Padding="8,2" />
+                            <Button Content="{DynamicResource AddOrderButton}" ToolTip="{DynamicResource AddOrderTooltip}" Command="{Binding AddGroupPresetCommand}" Margin="0,0,6,0" Padding="8,2" />
+                            <Button Content="{DynamicResource DeleteTemplateButton}" ToolTip="{DynamicResource DeleteTemplateTooltip}" Click="DeleteGroupPreset_Click" Margin="0,0,6,0" Padding="8,2" />
+                            <Button Content="{DynamicResource ExportGroupButton}" ToolTip="{DynamicResource ExportGroupTooltip}" Click="ExportGroupFile_Click" Margin="0,0,6,0" Padding="8,2" />
+                            <Button Content="{DynamicResource ImportGroupButton}" ToolTip="{DynamicResource ImportGroupTooltip}" Click="ImportGroupFile_Click" Margin="0,0,0,0" Padding="8,2" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <GroupBox Grid.Row="1" Margin="3,0,0,0">
+                    <GroupBox.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{DynamicResource OrderGroupHeader}" />
+                            <TextBlock Text="{DynamicResource CurrentPresetLabel}" Margin="14,0,0,0" />
+                            <TextBlock Text="{Binding CurrentPresetName}" Foreground="DarkGoldenrod" />
+                            <Button Content="{DynamicResource ExpandAllButton}" ToolTip="{DynamicResource ExpandAllTooltip}" Click="ExpandAll_Click" Margin="14,0,0,0" Padding="8,2" />
+                            <Button Content="{DynamicResource CollapseAllButton}" ToolTip="{DynamicResource CollapseAllTooltip}" Click="CollapseAll_Click" Margin="6,0,0,0" Padding="8,2" />
+                            <Button Content="{DynamicResource AutoSortButton}" ToolTip="{DynamicResource AutoSortTooltip}" Command="{Binding AutoSortCommand}" Margin="14,0,0,0" Padding="8,2" />
+                            <CheckBox Content="{DynamicResource SortLockCheckBox}" ToolTip="{DynamicResource SortLockTooltip}" IsChecked="{Binding IsSortLocked}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </GroupBox.Header>
+
+                    <Grid>
+                    <ListBox x:Name="OrderList" ItemsSource="{Binding OrderView}" AllowDrop="True"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto"
+                             VirtualizingStackPanel.IsVirtualizing="False"
+                             ScrollViewer.CanContentScroll="False"
+                             PreviewMouseLeftButtonDown="OrderList_PreviewMouseLeftButtonDown"
+                             PreviewMouseMove="OrderList_PreviewMouseMove"
+                             DragDrop.PreviewDragEnter="OrderList_PreviewDragEnter"
+                             DragDrop.PreviewDragOver="OrderList_PreviewDragOver"
+                             DragDrop.DragLeave="OrderList_DragLeave"
+                             DragDrop.Drop="OrderList_Drop">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="4">
+                                    <!-- 模组块 -->
+                                    <GroupBox Visibility="{Binding IsGroup, Converter={StaticResource BoolToVis}}" Padding="6">
+                                        <GroupBox.Style>
+                                            <Style TargetType="GroupBox">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Enabled}" Value="False">
+                                                        <Setter Property="Opacity" Value="0.35" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </GroupBox.Style>
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Click="ToggleExpand_Click" Padding="6,2" Margin="0,0,4,0"
+                                                        ToolTip="{DynamicResource ToggleExpandTooltip}">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="▾" Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}" />
+                                                        <TextBlock Text="▸" Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="130" VerticalAlignment="Center"
+                                                         ToolTip="{DynamicResource BlockNameTooltip}"
+                                                         Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}" />
+                                                <TextBlock Text="{Binding Name}" Width="130" VerticalAlignment="Center"
+                                                           Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                                                <TextBlock Text="{Binding StateText}" Foreground="DarkGoldenrod" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                                <Button Content="{DynamicResource ToggleGroupButton}" ToolTip="{DynamicResource ToggleGroupTooltip}" Click="Toggle_Click" Margin="16,0,0,0" Padding="8,2" />
+                                                <Button Content="{DynamicResource AddMemberButton}" ToolTip="{DynamicResource AddMemberTooltip}" Click="AddMembersToGroup_Click" Margin="10,0,0,0" Padding="8,2"
+                                                        Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}" />
+                                                <Button Content="{DynamicResource SaveEntryTemplateButton}" ToolTip="{DynamicResource SaveEntryTemplateTooltip}" Click="SaveGroupPresetForEntry_Click" Margin="10,0,0,0" Padding="8,2" />
+                                                <Button Content="↑" ToolTip="{DynamicResource EntryUpTooltip}" Click="EntryUp_Click" Margin="10,0,0,0" Padding="6,2" />
+                                                <Button Content="↓" ToolTip="{DynamicResource EntryDownTooltip}" Click="EntryDown_Click" Margin="6,0,0,0" Padding="6,2" />
+                                                <Button Content="{DynamicResource RemoveEntryButton}" ToolTip="{DynamicResource RemoveEntryTooltip}" Click="Remove_Click" Margin="6,0,0,0" Padding="8,2" />
+                                            </StackPanel>
+                                            <ItemsControl Margin="0,6,0,0" ItemsSource="{Binding MembersView}"
+                                                          Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <DockPanel Margin="2" ContextMenu="{StaticResource MemberContextMenu}">
+                                                            <DockPanel.Style>
+                                                                <Style TargetType="DockPanel">
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Enabled}" Value="False">
+                                                                            <Setter Property="Opacity" Value="0.35" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                            <Setter Property="Background" Value="#FFD6E8F7" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </DockPanel.Style>
+                                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                                <Button Content="↑" ToolTip="{DynamicResource MemberUpTooltip}" Click="MemberUp_Click" Padding="5,1" Margin="4,0,0,0" />
+                                                                <Button Content="↓" ToolTip="{DynamicResource MemberDownTooltip}" Click="MemberDown_Click" Padding="5,1" Margin="4,0,0,0" />
+                                                                <Button Content="{DynamicResource RemoveMemberButton}" ToolTip="{DynamicResource RemoveMemberTooltip}" Click="MemberRemove_Click" Padding="5,1" Margin="4,0,0,0" />
+                                                            </StackPanel>
+                                                            <CheckBox IsChecked="{Binding Enabled}" Margin="2"
+                                                                      ToolTip="{DynamicResource MemberEnableTooltip}">
+                                                                <StackPanel Orientation="Horizontal">
+                                                                    <TextBlock Text="{Binding DisplayName}" Width="190" />
+                                                                    <TextBlock Width="100" Margin="4,0,0,0" TextTrimming="CharacterEllipsis">
+                                                                        <TextBlock.Style>
+                                                                            <Style TargetType="TextBlock">
+                                                                                <Setter Property="Foreground" Value="Gray" />
+                                                                                <Setter Property="Text" Value="{Binding Category}" />
+                                                                                <Style.Triggers>
+                                                                                    <DataTrigger Binding="{Binding Official}" Value="True">
+                                                                                        <Setter Property="Foreground" Value="Red" />
+                                                                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                                                                    </DataTrigger>
+                                                                                </Style.Triggers>
+                                                                            </Style>
+                                                                        </TextBlock.Style>
+                                                                    </TextBlock>
+                                                                    <TextBlock Text="{Binding RequiredVersion}" Foreground="Gray" Width="80" Margin="4,0,0,0" />
+                                                                    <TextBlock Text="{Binding VersionString}" Foreground="Gray" Width="70" />
+                                                                </StackPanel>
+                                                            </CheckBox>
+                                                        </DockPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </GroupBox>
+
+                                    <!-- 独立模组 -->
+                                    <Border Visibility="{Binding IsGroup, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" Padding="6">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Enabled}" Value="False">
+                                                        <Setter Property="Opacity" Value="0.35" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="Background" Value="#FFD6E8F7" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <StackPanel Orientation="Horizontal">
+                                            <CheckBox IsChecked="{Binding Enabled}" Margin="2" ToolTip="{DynamicResource StandaloneEnableTooltip}" />
+                                            <TextBlock Text="{Binding DisplayName}" Width="200" VerticalAlignment="Center" />
+                                            <TextBlock Width="100" Margin="4,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="Gray" />
+                                                        <Setter Property="Text" Value="{Binding Category}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Official}" Value="True">
+                                                                <Setter Property="Foreground" Value="Red" />
+                                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding RequiredVersion}" Foreground="Gray" Width="80" Margin="4,0,0,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding VersionString}" Foreground="Gray" Width="70" VerticalAlignment="Center" />
+                                            <Button Content="↑" ToolTip="{DynamicResource StandaloneUpTooltip}" Click="EntryUp_Click" Margin="10,0,0,0" Padding="6,2" />
+                                            <Button Content="↓" ToolTip="{DynamicResource StandaloneDownTooltip}" Click="EntryDown_Click" Margin="6,0,0,0" Padding="6,2" />
+                                            <Button Content="{DynamicResource RemoveEntryButton}" ToolTip="{DynamicResource RemoveStandaloneTooltip}" Click="Remove_Click" Margin="6,0,0,0" Padding="8,2" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <!-- 拖拽插入位置指示线（不拦截鼠标命中） -->
+                    <Border x:Name="InsertLine" HorizontalAlignment="Stretch" Height="2"
+                            Background="#FF2E86C1" Margin="0,-1,0,0" IsHitTestVisible="False"
+                            Visibility="Collapsed" VerticalAlignment="Top" />
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Grid.Row="2" Header="{DynamicResource IssuesGroupHeader}" Margin="3,6,0,0">
+                    <ListBox ItemsSource="{Binding Issues}" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Margin="2"
+                                           Cursor="Hand" MouseUp="Issue_MouseUp" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </GroupBox>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>

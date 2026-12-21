@@ -1,0 +1,11 @@
+# 文本文件统一使用 LF 换行，避免跨平台换行混乱
+* text=auto eol=lf
+
+# 二进制资源不做换行转换与 diff
+*.png binary
+*.ico binary
+*.jpg binary
+*.jpeg binary
+*.7z binary
+*.zip binary
+*.rar binary
